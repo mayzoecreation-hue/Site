@@ -19,7 +19,7 @@ button,.load{cursor:pointer}button:hover:enabled,.load:hover{border-color:#C86E8
 .box{background:#fff;border:1px solid #EBD3DB;border-radius:14px;padding:16px;margin-bottom:16px}
 summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:12px}
 .line{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;font-size:.85rem;gap:3px;min-width:0}
-input.num{width:100px}
+input.num{width:100px}.name{width:100%;font-weight:600}
 .row{display:grid;grid-template-columns:56px 1fr 140px auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #EBD3DB}
 .row img{width:56px;height:74px;object-fit:cover;border-radius:8px}
 .row small{display:block;color:#7A6680}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -59,6 +59,13 @@ input.num{width:100px}
 <label id="a-newbox" hidden>Nom de la catégorie<input id="a-new" maxlength="40"></label>
 <button class="pri" id="a-ok">Ajouter</button>
 </form>
+</details>
+<details class="box">
+<summary>🎨 Thème du site</summary>
+<div class="line">
+<label>Couleurs<select id="theme"></select></label>
+<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="winter">Décor d’hiver (neige et bonhomme)</label>
+</div>
 </details>
 <section class="box">
 <div class="line">
@@ -121,9 +128,38 @@ function read(src){
   out=out.slice(0,at)+'<script type="application/json" id="mc-data"></scr'+'ipt>\n'+out.slice(at);
   return{html:out,data,converted:true};
 }
+/* Couleurs : clair puis sombre — accent, fond, fond bas, encadrés, bordures, cartes sombres, halo */
+const THEMES={
+  "":{label:"Rose (d’origine)"},
+  lavande:{label:"Lavande",l:["#7E62C4","#F7F4FF","#E2D8FF","#ECE6FF","#DAD0F0","#9B7BE8"],d:["#B39DF0","#161229","#2A2150","#2A2342","#423863","#211B36","#8C6EE6"]},
+  menthe:{label:"Menthe",l:["#2F8F74","#F2FBF7","#CFF0E2","#DDF4EA","#C5E3D7","#4CC3A0"],d:["#6FD0B1","#0E1F1B","#163A31","#17302A","#2A5046","#142823","#3CB894"]},
+  ocean:{label:"Océan",l:["#2F74B5","#F2F8FF","#CFE4FB","#DFEEFD","#C7DCF0","#4C9BE0"],d:["#7FBBF0","#0E1A2B","#16314F","#182B43","#2A466A","#132238","#3C86D0"]},
+  peche:{label:"Pêche",l:["#C4622F","#FFF7F2","#FFDEC9","#FFE9DB","#F0D3C2","#F0915A"],d:["#F2A373","#24140E","#45271A","#38231A","#59392A","#2E1C14","#D9774A"]}
+};
+function themeCss(){
+  let css="";const t=THEMES[D.theme];
+  if(t&&t.l){
+    const rgba=(h,a)=>"rgba("+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(",")+","+a+")";
+    const [r,bg,bg2,pink,line,halo]=t.l,[dr,dbg,dbg2,dpink,dline,dcard,dhalo]=t.d;
+    const light=`--rose:${r};--bg:${bg};--bg2:${bg2};--pink:${pink};--line:${line};--g2:${rgba(halo,.36)};--g3:${rgba(halo,.45)};--h2:${bg2}`;
+    const dark=`--rose:${dr};--bg:${dbg};--bg2:${dbg2};--pink:${dpink};--line:${dline};--card:${dcard};--g2:${rgba(dhalo,.34)};--g3:${rgba(dhalo,.32)};--h1:${dpink};--h2:${dbg2}`;
+    css+=`:root{${light}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${dark}}}:root[data-theme="dark"]{${dark}}`;
+  }
+  if(D.winter===false)css+="#snow,#snowman,.snowcap{display:none!important}header{margin-top:16px!important}";
+  return css&&'<style id="mc-theme">'+css+"</style>\n";
+}
 function build(){
   const json=JSON.stringify(D).replace(/</g,"\\u003c");
-  return html.replace(DATA_RE,(_,a,b,c)=>a+json+c);
+  const out=html.replace(DATA_RE,(_,a,b,c)=>a+json+c).replace(/<style id="mc-theme">[\s\S]*?<\/style>\n/,"");
+  const css=themeCss(),end=out.lastIndexOf("</body>");
+  return css?out.slice(0,end)+css+out.slice(end):out;
+}
+/* Corrections du site, appliquées une seule fois */
+function fixSite(src){
+  let out=src.replace("/^#c-\\\\d+$/.test(h)",()=>"/^#c-\\d+$/.test(h)");
+  const head='<circle cx="50" cy="34" r="23" fill="#fff"/>';
+  if(!out.includes('class="hat"'))out=out.replace(head,head+'<g class="hat"><rect x="34" y="-10" width="32" height="26" rx="3" fill="#3A283C"/><rect x="34" y="6" width="32" height="6" fill="#C86E8C"/><rect x="25" y="13" width="50" height="6" rx="3" fill="#3A283C"/></g>');
+  return out;
 }
 
 /* ---------- Outils ---------- */
@@ -138,16 +174,16 @@ function el(tag,props,...kids){const e=Object.assign(document.createElement(tag)
 function say(t){$("msg").textContent=t}
 function buttons(){$("undo").disabled=working||!history.length;$("pub").disabled=working||!D;$("pub").textContent=dirty?"Publier sur le site ●":"Publier sur le site"}
 function busy(b){working=b;$("gl").disabled=b;$("file").disabled=b;$("app").inert=b;buttons()}
-const copy=d=>({categories:d.categories.slice(),pairs:d.pairs.map(x=>{const c={...x};if(x.v)c.v=x.v.map(y=>({...y}));return c}),prices:{...d.prices},sold:d.sold.slice(),promos:{...d.promos}});
+const copy=d=>({categories:d.categories.slice(),pairs:d.pairs.map(x=>{const c={...x};if(x.v)c.v=x.v.map(y=>({...y}));return c}),prices:{...d.prices},sold:d.sold.slice(),promos:{...d.promos},theme:d.theme,winter:d.winter});
 function change(label,fn){
   history.push({data:copy(D),label});if(history.length>100)history.shift();
   fn();dirty=true;render();say(label+" ✔ — appuyez sur le bouton vert « Publier sur le site » pour le mettre en ligne.");
 }
 $("undo").onclick=()=>{const h=history.pop();if(!h)return;D=h.data;dirty=true;fillCats();render();say("Annulé : "+h.label)};
 function open(src,from){
-  const r=read(src);html=r.html;D=r.data;history=[];dirty=false;
+  const r=read(src);html=fixSite(r.html);D=r.data;history=[];dirty=html!==r.html;
   fillCats();$("app").hidden=false;$("dl").disabled=false;render();
-  say(from+" : "+D.pairs.length+" articles.");
+  say(from+" : "+D.pairs.length+" articles."+(dirty?" Des corrections du site sont prêtes : appuyez sur « Publier sur le site ».":""));
 }
 
 /* ---------- GitHub ---------- */
@@ -230,7 +266,7 @@ $("af").onsubmit=async e=>{
 
 /* ---------- Liste ---------- */
 function render(){
-  buttons();
+  buttons();$("theme").value=D.theme||"";$("winter").checked=D.winter!==false;
   const q=norm($("q").value.trim()),st=$("state").value;
   const list=D.pairs.filter(d=>(!q||norm(name(d)+" "+d.c).includes(q)||String(d.n)===q)
     &&(!st||(st==="out")===D.sold.includes(d.n)));
@@ -249,10 +285,22 @@ function row(d){
     if(!(x>0)){say("Prix non valide : "+t);input.value=shown;return}
     if(x!==b)change("Prix du n° "+n+" : "+fmt(x),()=>{D.prices[n]=x;delete D.promos[n]});
   };
+  const title=el("input",{className:"name",value:d.nm,maxLength:60,ariaLabel:"Nom de l’article n° "+n});
+  title.onkeydown=e=>{if(e.key==="Enter")title.blur()};
+  title.onchange=()=>{
+    const nm=clean(title.value);
+    if(!nm){say("Le nom ne peut pas être vide.");title.value=d.nm;return}
+    if(nm===d.nm){title.value=nm;return}
+    change("Nom du n° "+n+" : « "+nm+" »",()=>{
+      /* les coloris d’un même article gardent le même nom */
+      const parent=D.pairs.find(x=>x.v&&x.v.some(y=>y.n===n)),group=parent?parent.v.map(y=>y.n):[n];
+      D.pairs.forEach(x=>{if(group.includes(x.n))x.nm=nm});
+    });
+  };
   const btn=(t,fn,cls)=>el("button",{type:"button",className:cls||"",onclick:fn},t);
   return el("div",{className:"row"},
     el("img",{src:d.s,alt:"",loading:"lazy"}),
-    el("div",{},el("strong",{},name(d)),el("small",{},"n° "+n+" · "+d.c),out&&el("small",{className:"out"},"Rupture de stock")),
+    el("div",{},title,el("small",{},"n° "+n+" · "+d.c+(d.lab?" · "+d.lab:"")),out&&el("small",{className:"out"},"Rupture de stock")),
     el("div",{},input," €"),
     el("div",{className:"acts"},
       btn(out?"Remettre en stock":"Mettre en rupture",()=>change("n° "+n+(out?" remis en stock":" en rupture"),()=>{D.sold=out?D.sold.filter(x=>x!==n):[...D.sold,n]})),
@@ -274,6 +322,9 @@ function remove(d){
   });
 }
 $("q").oninput=()=>D&&render();$("state").onchange=()=>D&&render();
+$("theme").replaceChildren(...Object.entries(THEMES).map(([k,t])=>new Option(t.label,k)));
+$("theme").onchange=()=>{const v=$("theme").value;change("Thème « "+THEMES[v].label+" »",()=>{D.theme=v})};
+$("winter").onchange=()=>{const v=$("winter").checked;change(v?"Décor d’hiver activé":"Décor d’hiver retiré",()=>{D.winter=v})};
 if($("key").value)connect();
 </script>
 </body>
