@@ -6,96 +6,74 @@
 <meta name="robots" content="noindex">
 <title>Gestion May Creation</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#FFF4F8;color:#3A283C}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #EBD3DB;padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-h1{font-size:1.15rem;margin:0 auto 0 0}h2{font-size:1rem;margin:0 0 10px}
-main{max-width:1100px;margin:0 auto;padding:20px}
-button,.load,input,select{font:inherit;border:1px solid #d9bcc7;border-radius:8px;padding:6px 12px;background:#fff;color:inherit}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#FFF4F8;color:#3A283C}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #EBD3DB;padding:12px 16px}
+.bar{max-width:900px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+h1{font-size:1.1rem;margin:0 auto 0 0}h2{font-size:1rem;margin:0 0 10px}
+main{max-width:900px;margin:0 auto;padding:16px}
+button,.load,input,select{font:inherit;border:1px solid #d9bcc7;border-radius:10px;padding:8px 14px;background:#fff;color:inherit;max-width:100%}
 button,.load{cursor:pointer}button:hover:enabled,.load:hover{border-color:#C86E8C}button:disabled{opacity:.45;cursor:default}
 .pri{background:#3A283C;color:#fff;border-color:#3A283C}.danger{color:#B3261E}
+#pub{background:#1F7A3D;border-color:#1F7A3D;color:#fff;font-weight:700;font-size:1.15rem;padding:12px 28px}
 #file{position:absolute;opacity:0;width:1px;height:1px}.load:focus-within{outline:3px solid #C86E8C}
 .box{background:#fff;border:1px solid #EBD3DB;border-radius:14px;padding:16px;margin-bottom:16px}
-.line{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;font-size:.8rem;gap:3px}
+summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:12px}
+.line{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;font-size:.85rem;gap:3px;min-width:0}
 input.num{width:100px}
-.row{display:grid;grid-template-columns:56px 1fr 150px 130px auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #EBD3DB}
+.row{display:grid;grid-template-columns:56px 1fr 140px auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #EBD3DB}
 .row img{width:56px;height:74px;object-fit:cover;border-radius:8px}
 .row small{display:block;color:#7A6680}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.tag{display:inline-block;border-radius:12px;padding:2px 10px;font-size:.8rem;background:#E3F4E5}.tag.out{background:#FBE0DE}
-.promo{color:#A33B63;font-weight:600}
-#msg{padding:10px 14px;border-radius:10px;background:#FFF0C2;margin-bottom:16px}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:3px 10px 3px 0;border-bottom:1px solid #EBD3DB}
-.scroll{max-height:280px;overflow:auto;margin:10px 0}
-dialog{border:0;border-radius:14px;padding:20px;max-width:min(520px,94vw);color:inherit;box-shadow:0 20px 60px #0005}
+.out{color:#B3261E;font-weight:600}
+#msg{padding:12px 14px;border-radius:10px;background:#FFF0C2;margin-bottom:16px}
 [hidden]{display:none!important}
-@media(max-width:760px){.row{grid-template-columns:56px 1fr}.row>:nth-child(n+3){grid-column:2}.acts{justify-content:flex-start}}
+@media(max-width:700px){.row{grid-template-columns:56px 1fr}.row>:nth-child(n+3){grid-column:2}.acts{justify-content:flex-start}h1{width:100%}#pub{flex:1}}
 </style>
 </head>
 <body>
-<header>
+<header><div class="bar">
 <h1>Gestion May Creation</h1>
-<label class="load">1. Charger index.html<input type="file" id="file" accept=".html,.htm"></label>
-<button id="undo" disabled>↶ Annuler</button>
-<button id="dl" class="pri" disabled>Télécharger le nouvel index.html</button>
-</header>
+<button type="button" id="undo" disabled>↶ Annuler</button>
+<button type="button" id="pub" disabled>Publier sur le site</button>
+</div></header>
 <main>
-<div id="msg" role="status">Chargez le fichier index.html de votre site pour commencer.</div>
-<section class="box">
-<h2>GitHub</h2>
+<div id="msg" role="status">Entrez votre clé puis appuyez sur « Se connecter ».</div>
+<details class="box" id="conn" open>
+<summary>Connexion</summary>
 <form id="gh" class="line">
-<label style="flex:1">Dépôt (pseudo/nom)<input id="repo" required autocomplete="off" spellcheck="false"></label>
+<label style="flex:1">Dépôt<input id="repo" required autocomplete="off" spellcheck="false" value="mayzoecreation-hue/Site"></label>
 <label style="flex:1">Clé<input type="password" id="key" required autocomplete="off"></label>
-<button id="gl">Charger depuis GitHub</button>
-<button type="button" id="pub" class="pri" disabled>Publier</button>
+<button class="pri" id="gl">Se connecter</button>
 <button type="button" id="forget">Oublier la clé</button>
 </form>
-</section>
+<p class="line">Sans GitHub : <label class="load">Ouvrir un index.html<input type="file" id="file" accept=".html,.htm"></label>
+<button type="button" id="dl" disabled>Télécharger index.html</button></p>
+</details>
 <div id="app" hidden>
-<section class="box">
-<h2>Promotion</h2>
-<form id="pf" class="line">
-<label>Sur<select id="p-target"></select></label>
-<label>Type<select id="p-type"><option value="pct">Remise en %</option><option value="price">Nouveau prix en €</option></select></label>
-<label>Valeur<input class="num" id="p-val" inputmode="decimal" required></label>
-<label>Fin (facultative, incluse)<input type="date" id="p-end"></label>
-<button class="pri">Mettre en promotion</button>
-<button type="button" id="p-off">Retirer la promotion</button>
-</form>
-</section>
-<section class="box">
-<h2>Augmenter les prix</h2>
+<details class="box" id="addbox">
+<summary>➕ Ajouter un article</summary>
 <form id="af" class="line">
-<label>Sur<select id="a-target"></select></label>
-<label>Augmentation<input class="num" id="a-val" inputmode="decimal" required></label>
-<label>Unité<select id="a-unit"><option value="eur">€</option><option value="pct">%</option></select></label>
-<button>Voir l’aperçu</button>
+<label>Photo(s)<input type="file" id="a-photos" accept="image/*" multiple required></label>
+<label>Nom<input id="a-name" required maxlength="60"></label>
+<label>Prix en €<input class="num" id="a-price" inputmode="decimal" required></label>
+<label>Catégorie<select id="a-cat"></select></label>
+<label id="a-newbox" hidden>Nom de la catégorie<input id="a-new" maxlength="40"></label>
+<button class="pri" id="a-ok">Ajouter</button>
 </form>
-<div id="preview" hidden></div>
-</section>
+</details>
 <section class="box">
 <div class="line">
-<label style="flex:1">Rechercher<input type="search" id="q" placeholder="Nom, numéro ou catégorie"></label>
-<label>État<select id="state"><option value="">Toutes</option><option value="in">En stock</option><option value="out">En rupture</option><option value="promo">En promotion</option></select></label>
+<label style="flex:1">Rechercher<input type="search" id="q" placeholder="Nom ou numéro"></label>
+<label>État<select id="state"><option value="">Toutes</option><option value="in">En stock</option><option value="out">En rupture</option></select></label>
 </div>
 <p id="count"></p>
 <div id="list"></div>
 </section>
 </div>
 </main>
-<dialog id="dlg">
-<form id="df">
-<h2 id="d-title"></h2>
-<div class="line">
-<label>Type<select id="d-type"><option value="pct">Remise en %</option><option value="price">Nouveau prix en €</option></select></label>
-<label>Valeur<input class="num" id="d-val" inputmode="decimal" required></label>
-<label>Fin (facultative)<input type="date" id="d-end"></label>
-</div>
-<p class="line"><button class="pri">Valider</button><button type="button" id="d-cancel">Fermer</button></p>
-</form>
-</dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-let html=null,D=null,history=[],dirty=false,dlgN=null;
+let html=null,D=null,history=[],dirty=false,sha=null,loadedRepo=null,working=false;
 
 /* ---------- Code ajouté au site lors de la première conversion ---------- */
 const SITE_PRICES=`const BASE=D.prices,PR=Object.assign({},BASE),OLD={};{const t=new Date(),j=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");for(const n in D.promos){const p=D.promos[n],b=BASE[n];if(b==null||(p.end&&j>p.end))continue;const v=p.type==="pct"?Math.round(b*(100-p.value))/100:p.value;if(v<b){PR[n]=v;OLD[n]=b}}}`;
@@ -151,181 +129,152 @@ function build(){
 /* ---------- Outils ---------- */
 const round=x=>Math.round(x*100)/100;
 const fmt=x=>x.toFixed(2).replace(".",",")+" €";
-const num=s=>{const t=String(s).trim().replace(",",".").replace(/\s*[€%]$/,"");return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN};
+const num=s=>{const t=String(s).trim().replace(",",".").replace(/\s*€$/,"");return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN};
 const norm=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const today=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
-const pair=n=>D.pairs.find(d=>d.n===n);
+/* le site insère les noms dans son code : on retire les caractères qui le casseraient */
+const clean=s=>s.replace(/"([^"]*)"/g,"« $1 »").replace(/["<>\\]/g,"").replace(/&/g,"et").trim();
 const name=d=>d.nm+(d.lab?" – "+d.lab.toLowerCase():"");
 function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props||{});e.append(...kids.filter(k=>k!=null&&k!==false));return e}
 function say(t){$("msg").textContent=t}
-function promoPrice(n,p){const b=D.prices[n];if(b==null||!p)return null;const v=p.type==="pct"?round(b*(100-p.value)/100):p.value;return v<b?v:null}
+function buttons(){$("undo").disabled=working||!history.length;$("pub").disabled=working||!D;$("pub").textContent=dirty?"Publier sur le site ●":"Publier sur le site"}
+function busy(b){working=b;$("gl").disabled=b;$("file").disabled=b;$("app").inert=b;buttons()}
 const copy=d=>({categories:d.categories.slice(),pairs:d.pairs.map(x=>{const c={...x};if(x.v)c.v=x.v.map(y=>({...y}));return c}),prices:{...d.prices},sold:d.sold.slice(),promos:{...d.promos}});
 function change(label,fn){
   history.push({data:copy(D),label});if(history.length>100)history.shift();
-  fn();dirty=true;$("preview").hidden=true;render();say(label+" ✔ — pensez à télécharger le nouvel index.html.");
+  fn();dirty=true;render();say(label+" ✔ — appuyez sur le bouton vert « Publier sur le site » pour le mettre en ligne.");
 }
-$("undo").onclick=()=>{const h=history.pop();if(!h)return;D=h.data;dirty=true;$("preview").hidden=true;fillTargets();render();say("Annulé : "+h.label)};
-
-/* ---------- Chargement et export ---------- */
-$("file").onchange=async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f)return;
-  if(dirty&&!confirm("Des changements n’ont pas été téléchargés. Charger un autre fichier et les perdre ?"))return;
-  try{
-    open(await f.text(),f.name);sha=null;$("pub").disabled=true;
-  }catch(err){say("Erreur : "+err.message)}
-};
+$("undo").onclick=()=>{const h=history.pop();if(!h)return;D=h.data;dirty=true;fillCats();render();say("Annulé : "+h.label)};
 function open(src,from){
   const r=read(src);html=r.html;D=r.data;history=[];dirty=false;
-  fillTargets();$("app").hidden=false;$("dl").disabled=false;$("preview").hidden=true;render();
-  say(from+" chargé : "+D.pairs.length+" paires."+(r.converted?" Ancien format : les paires, prix et ruptures seront rangés dans un bloc de données à l’enregistrement.":""));
+  fillCats();$("app").hidden=false;$("dl").disabled=false;render();
+  say(from+" : "+D.pairs.length+" articles.");
 }
 
 /* ---------- GitHub ---------- */
-let sha=null,loadedRepo=null;
-try{$("repo").value=localStorage.getItem("mc-repo")||"";$("key").value=localStorage.getItem("mc-key")||""}catch(e){}
+try{$("repo").value=localStorage.getItem("mc-repo")||$("repo").value;$("key").value=localStorage.getItem("mc-key")||""}catch(e){}
 async function api(repo,path,opts={},accept="application/vnd.github+json"){
   const r=await fetch("https://api.github.com/repos/"+repo+path,{cache:"no-store",...opts,headers:{Authorization:"Bearer "+$("key").value.trim(),Accept:accept}});
   if(r.ok)return r;
-  throw new Error({401:"clé refusée.",403:"la clé n’a pas le droit d’écrire (Contents : Read and write).",404:"dépôt ou index.html introuvable, ou clé sans accès à ce dépôt.",409:"le site a changé sur GitHub depuis le chargement. Rechargez-le puis refaites vos changements.",422:"GitHub a refusé l’envoi. Rechargez le site puis réessayez."}[r.status]||"GitHub a répondu "+r.status+".");
+  throw new Error({401:"clé refusée.",403:"la clé n’a pas le droit d’écrire (Contents : Read and write).",404:"dépôt ou index.html introuvable, ou clé sans accès à ce dépôt.",409:"le site a changé sur GitHub depuis la connexion. Rechargez cette page puis refaites vos changements.",422:"GitHub a refusé l’envoi. Rechargez cette page puis réessayez."}[r.status]||"GitHub a répondu "+r.status+".");
 }
-function busy(b){$("gl").disabled=b;$("file").disabled=b;$("app").inert=b;$("undo").disabled=b||!history.length;$("pub").disabled=b||!sha}
-$("gh").onsubmit=async e=>{
-  e.preventDefault();
-  if(dirty&&!confirm("Des changements n’ont pas été enregistrés. Les perdre ?"))return;
+async function connect(){
+  if(dirty&&!confirm("Des changements ne sont pas publiés. Les perdre ?"))return;
   const repo=$("repo").value.trim().replace(/^https:\/\/github\.com\//,"").replace(/(\.git)?\/?$/,"");
-  busy(true);say("Chargement depuis GitHub…");
+  busy(true);say("Connexion…");
   try{
     const info=await(await api(repo,"/contents/index.html",{},"application/vnd.github.object+json")).json();
-    open(await(await api(repo,"/git/blobs/"+info.sha,{},"application/vnd.github.raw+json")).text(),"Site "+repo);
-    sha=info.sha;loadedRepo=repo;
+    open(await(await api(repo,"/git/blobs/"+info.sha,{},"application/vnd.github.raw+json")).text(),"Connecté");
+    sha=info.sha;loadedRepo=repo;$("conn").open=false;
     try{localStorage.setItem("mc-repo",repo);localStorage.setItem("mc-key",$("key").value.trim())}catch(e){}
-  }catch(err){say("Erreur : "+err.message)}
+  }catch(err){say("Erreur : "+err.message);$("conn").open=true}
   busy(false);
-};
+}
+$("gh").onsubmit=e=>{e.preventDefault();connect()};
+$("forget").onclick=()=>{try{localStorage.removeItem("mc-key")}catch(e){}$("key").value="";say("Clé effacée de cet appareil.")};
 $("pub").onclick=async()=>{
-  if(!confirm("Publier ces changements sur le site en ligne ?"))return;
-  busy(true);say("Publication en cours…");
+  if(!sha){$("conn").open=true;say("Pour publier, entrez votre clé puis appuyez sur « Se connecter ».");return}
+  if(!dirty){say("Rien à publier : aucun changement.");return}
+  busy(true);say("Publication en cours, ne fermez pas la page…");
   try{
     const content=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(",")[1]);f.onerror=()=>ko(f.error);f.readAsDataURL(new Blob([build()]))});
     const r=await(await api(loadedRepo,"/contents/index.html",{method:"PUT",body:JSON.stringify({message:"Mise à jour de la boutique",content,sha})})).json();
-    sha=r.content.sha;dirty=false;say("Publié ✔ Le site sera à jour dans une à deux minutes.");
+    sha=r.content.sha;dirty=false;say("Publié ✔ Visible sur le site dans une à deux minutes (sur ordinateur : Ctrl + F5).");
   }catch(err){say("Erreur : "+err.message)}
   busy(false);
 };
-$("forget").onclick=()=>{try{localStorage.removeItem("mc-key")}catch(e){}$("key").value="";say("Clé effacée de cet ordinateur.")};
+
+/* ---------- Sans GitHub ---------- */
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(dirty&&!confirm("Des changements ne sont pas publiés. Les perdre ?"))return;
+  try{open(await f.text(),f.name);sha=null}catch(err){say("Erreur : "+err.message)}
+};
 $("dl").onclick=()=>{
   const a=el("a",{href:URL.createObjectURL(new Blob([build()],{type:"text/html;charset=utf-8"})),download:"index.html"});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  dirty=false;say("Fichier téléchargé. S’il s’appelle « index (1).html », renommez-le en index.html avant de le mettre sur GitHub.");
+  dirty=false;buttons();say("Fichier téléchargé.");
 };
 addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 
-/* ---------- Liste ---------- */
-function fillTargets(){
-  for(const id of["p-target","a-target"]){
-    const s=$(id);s.replaceChildren();
-    if(id==="a-target")s.add(new Option("Tous les prix",""));
-    else s.add(new Option("Choisir une catégorie…",""));
-    D.categories.forEach(c=>s.add(new Option("Catégorie : "+c,"c:"+c)));
-    if(id==="p-target")D.pairs.forEach(d=>s.add(new Option("Paire n° "+d.n+" – "+name(d),"n:"+d.n)));
-  }
+/* ---------- Ajouter un article ---------- */
+function fillCats(){
+  const s=$("a-cat"),old=s.value;s.replaceChildren(...D.categories.map(c=>new Option(c,c)),new Option("Nouvelle catégorie…",""));
+  if(D.categories.includes(old))s.value=old;newCat();
 }
+function newCat(){const n=!$("a-cat").value;$("a-newbox").hidden=!n;$("a-new").required=n}
+$("a-cat").onchange=newCat;
+async function photo(file){
+  let img;
+  try{img=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){throw new Error("photo illisible ("+file.name+"). Utilisez une photo JPG ou PNG.")}
+  const k=Math.min(1,1000/Math.max(img.width,img.height)),c=el("canvas",{width:Math.round(img.width*k),height:Math.round(img.height*k)}),x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.82);
+}
+$("af").onsubmit=async e=>{
+  e.preventDefault();
+  const nm=clean($("a-name").value),price=round(num($("a-price").value));
+  let cat=$("a-cat").value||clean($("a-new").value);
+  cat=D.categories.find(c=>norm(c)===norm(cat))||cat;
+  if(!nm||!cat){say("Indiquez un nom et une catégorie.");return}
+  if(!(price>0)){say("Prix non valide.");return}
+  busy(true);$("a-ok").disabled=true;say("Préparation des photos…");
+  try{
+    const pics=[];for(const f of $("a-photos").files)pics.push(await photo(f));
+    const n=Math.max(0,...D.pairs.map(d=>d.n))+1,d={n,nm,c:cat,s:pics[0]};
+    if(pics.length>1)d.x=pics.slice(1);
+    change("Article n° "+n+" « "+nm+" » ajouté",()=>{if(!D.categories.includes(cat))D.categories.push(cat);D.pairs.push(d);D.prices[n]=price});
+    $("af").reset();fillCats();$("addbox").open=false;
+  }catch(err){say("Erreur : "+err.message)}
+  $("a-ok").disabled=false;busy(false);
+};
+
+/* ---------- Liste ---------- */
 function render(){
-  $("undo").disabled=!history.length;
+  buttons();
   const q=norm($("q").value.trim()),st=$("state").value;
   const list=D.pairs.filter(d=>(!q||norm(name(d)+" "+d.c).includes(q)||String(d.n)===q)
-    &&(!st||(st==="out"&&D.sold.includes(d.n))||(st==="in"&&!D.sold.includes(d.n))||(st==="promo"&&D.promos[d.n])));
-  $("count").textContent=list.length+" paire(s) sur "+D.pairs.length;
+    &&(!st||(st==="out")===D.sold.includes(d.n)));
+  $("count").textContent=list.length+" article(s) sur "+D.pairs.length;
   $("list").replaceChildren(...list.map(row));
 }
 function row(d){
-  const n=d.n,b=D.prices[n],p=D.promos[n],out=D.sold.includes(n),v=promoPrice(n,p);
-  const input=el("input",{className:"num",value:b==null?"":b.toFixed(2).replace(".",","),placeholder:"sur demande",inputMode:"decimal",ariaLabel:"Prix de "+name(d)});
+  const n=d.n,b=D.prices[n],out=D.sold.includes(n);
+  const shown=b==null?"":b.toFixed(2).replace(".",",");
+  const input=el("input",{className:"num",value:shown,placeholder:"sur demande",inputMode:"decimal",ariaLabel:"Prix de "+name(d)});
+  input.onkeydown=e=>{if(e.key==="Enter")input.blur()};
   input.onchange=()=>{
     const t=input.value.trim();
-    if(!t){if(b!=null)change("Prix retiré (n° "+n+")",()=>{delete D.prices[n];delete D.promos[n]});return}
+    if(!t){if(b!=null)change("Prix retiré (n° "+n+")",()=>{delete D.prices[n]});return}
     const x=round(num(t));
-    if(!(x>0)){say("Prix non valide : "+t);input.value=b==null?"":b.toFixed(2).replace(".",",");return}
-    if(x!==b)change("Prix du n° "+n+" : "+fmt(x),()=>{D.prices[n]=x});
+    if(!(x>0)){say("Prix non valide : "+t);input.value=shown;return}
+    if(x!==b)change("Prix du n° "+n+" : "+fmt(x),()=>{D.prices[n]=x;delete D.promos[n]});
   };
-  let info=null;
-  if(p){
-    const ended=p.end&&today()>p.end;
-    const txt=ended?"Promo terminée":v==null?"Promo sans effet":"Promo : "+fmt(v);
-    info=el("small",{className:ended||v==null?"":"promo"},txt+(p.type==="pct"?" (−"+p.value+" %)":"")+(p.end?" jusqu’au "+p.end.split("-").reverse().join("/"):""));
-  }
   const btn=(t,fn,cls)=>el("button",{type:"button",className:cls||"",onclick:fn},t);
   return el("div",{className:"row"},
     el("img",{src:d.s,alt:"",loading:"lazy"}),
-    el("div",{},el("strong",{},name(d)),el("small",{},"n° "+n+" · "+d.c),info),
+    el("div",{},el("strong",{},name(d)),el("small",{},"n° "+n+" · "+d.c),out&&el("small",{className:"out"},"Rupture de stock")),
     el("div",{},input," €"),
-    el("div",{},el("span",{className:"tag"+(out?" out":"")},out?"Rupture de stock":"En stock")),
     el("div",{className:"acts"},
       btn(out?"Remettre en stock":"Mettre en rupture",()=>change("n° "+n+(out?" remis en stock":" en rupture"),()=>{D.sold=out?D.sold.filter(x=>x!==n):[...D.sold,n]})),
-      btn("Promo",()=>openPromo(d)),
-      p&&btn("Retirer la promo",()=>change("Promo retirée (n° "+n+")",()=>{delete D.promos[n]})),
       btn("Supprimer",()=>remove(d),"danger")));
 }
 function remove(d){
-  if(!confirm("Supprimer la paire n° "+d.n+" « "+name(d)+" » du site ?"))return;
-  change("Paire n° "+d.n+" supprimée",()=>{
+  if(!confirm("Supprimer l’article n° "+d.n+" « "+name(d)+" » du site ?"))return;
+  change("Article n° "+d.n+" supprimé",()=>{
     const n=d.n;
     /* coloris : on garde les autres couleurs visibles */
     const parent=D.pairs.find(x=>x.v&&x.v.some(y=>y.n===n));
     if(parent){
       const rest=parent.v.filter(y=>y.n!==n);
-      const main=parent.n===n?pair(rest[0]&&rest[0].n):parent;
+      const main=parent.n===n?D.pairs.find(x=>rest[0]&&x.n===rest[0].n):parent;
       if(main){delete main.h;if(rest.length>1)main.v=rest;else delete main.v}
     }
     D.pairs=D.pairs.filter(x=>x.n!==n);
     delete D.prices[n];delete D.promos[n];D.sold=D.sold.filter(x=>x!==n);
   });
-  fillTargets();
 }
-$("q").oninput=render;$("state").onchange=render;
-
-/* ---------- Promotions ---------- */
-const targets=v=>!v?D.pairs:v.startsWith("c:")?D.pairs.filter(d=>d.c===v.slice(2)):[pair(Number(v.slice(2)))];
-function applyPromo(list,type,raw,end){
-  const value=round(num(raw));
-  if(!(value>0)||(type==="pct"&&value>=100)){alert(type==="pct"?"Indiquez un pourcentage entre 0 et 100.":"Indiquez un prix supérieur à 0.");return false}
-  if(end&&end<today()){alert("La date de fin est déjà passée.");return false}
-  const promo={type,value,end:end||null};
-  const ok=list.filter(d=>promoPrice(d.n,promo)!=null);
-  if(!ok.length){alert("Aucune paire concernée : il faut un prix actuel, supérieur au prix promotionnel.");return false}
-  change("Promotion sur "+ok.length+" paire(s)"+(ok.length<list.length?" ("+(list.length-ok.length)+" ignorée(s) : sans prix ou déjà moins chère(s))":""),()=>ok.forEach(d=>{D.promos[d.n]={...promo}}));
-  return true;
-}
-$("pf").onsubmit=e=>{e.preventDefault();const t=$("p-target").value;if(!t){alert("Choisissez une catégorie ou une paire.");return}applyPromo(targets(t),$("p-type").value,$("p-val").value,$("p-end").value)};
-$("p-off").onclick=()=>{const t=$("p-target").value;if(!t){alert("Choisissez une catégorie ou une paire.");return}
-  const l=targets(t).filter(d=>D.promos[d.n]);if(!l.length){say("Aucune promotion à retirer ici.");return}
-  change("Promotion retirée sur "+l.length+" paire(s)",()=>l.forEach(d=>delete D.promos[d.n]))};
-function openPromo(d){
-  if(D.prices[d.n]==null){alert("Donnez d’abord un prix à cette paire.");return}
-  dlgN=d.n;const p=D.promos[d.n];
-  $("d-title").textContent="Promo : "+name(d)+" ("+fmt(D.prices[d.n])+")";
-  $("d-type").value=p?p.type:"pct";$("d-val").value=p?String(p.value).replace(".",","):"";$("d-end").value=p&&p.end||"";
-  $("dlg").showModal();
-}
-$("d-cancel").onclick=()=>$("dlg").close();
-$("df").onsubmit=e=>{e.preventDefault();if(applyPromo([pair(dlgN)],$("d-type").value,$("d-val").value,$("d-end").value))$("dlg").close()};
-
-/* ---------- Augmentation avec aperçu ---------- */
-$("af").oninput=()=>{$("preview").hidden=true};
-$("af").onsubmit=e=>{
-  e.preventDefault();
-  const x=num($("a-val").value),unit=$("a-unit").value;
-  if(!(x>0)){alert("Indiquez une augmentation supérieure à 0.");return}
-  const all=targets($("a-target").value),list=all.filter(d=>D.prices[d.n]!=null);
-  const next=d=>round(unit==="pct"?D.prices[d.n]*(100+x)/100:D.prices[d.n]+x);
-  const rows=list.map(d=>el("tr",{},el("td",{},"n° "+d.n+" "+name(d)),el("td",{},fmt(D.prices[d.n])),el("td",{},"→ "+fmt(next(d)))));
-  const ok=el("button",{type:"button",className:"pri",disabled:!list.length},"Appliquer à "+list.length+" paire(s)");
-  ok.onclick=()=>change("Augmentation de "+String(x).replace(".",",")+(unit==="pct"?" %":" €")+" sur "+list.length+" paire(s)",()=>{const v=list.map(d=>[d.n,next(d)]);v.forEach(([n,p])=>{D.prices[n]=p})});
-  const no=el("button",{type:"button",onclick:()=>{$("preview").hidden=true}},"Fermer l’aperçu");
-  $("preview").replaceChildren(el("div",{className:"scroll"},el("table",{},el("tr",{},el("th",{},"Paire"),el("th",{},"Avant"),el("th",{},"Après")),...rows)),
-    el("p",{},all.length>list.length?(all.length-list.length)+" paire(s) « prix sur demande » restent inchangées.":""),el("div",{className:"line"},ok,no));
-  $("preview").hidden=false;
-};
+$("q").oninput=()=>D&&render();$("state").onchange=()=>D&&render();
+if($("key").value)connect();
 </script>
 </body>
 </html>
