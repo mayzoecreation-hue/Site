@@ -751,5 +751,88 @@ header{position:relative;margin-top:92px}
 })();
 </script>
 <style id="mc-theme">:root{--rose:#2F74B5;--bg:#F2F8FF;--bg2:#CFE4FB;--pink:#DFEEFD;--line:#C7DCF0;--g2:rgba(76,155,224,0.36);--g3:rgba(76,155,224,0.45);--h2:#CFE4FB}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rose:#7FBBF0;--bg:#0E1A2B;--bg2:#16314F;--pink:#182B43;--line:#2A466A;--card:#132238;--g2:rgba(60,134,208,0.34);--g3:rgba(60,134,208,0.32);--h1:#182B43;--h2:#16314F}}:root[data-theme="dark"]{--rose:#7FBBF0;--bg:#0E1A2B;--bg2:#16314F;--pink:#182B43;--line:#2A466A;--card:#132238;--g2:rgba(60,134,208,0.34);--g3:rgba(60,134,208,0.32);--h1:#182B43;--h2:#16314F}#snow,#snowman,.snowcap{display:none!important}header{margin-top:16px!important}</style>
+<!-- Ajouts : fenêtre Nouveautés, panneau réparation, décors de fête (réglables dans admin.html) -->
+<style id="mc-plus-css">
+#ndlg{max-width:min(460px,92vw);max-height:88vh;overflow:auto}
+.nw{padding:24px 22px 22px;text-align:center;position:relative}
+.nw h2{margin:0 0 6px;padding:0 30px;font-size:1.45rem}
+.nw p{margin:0 0 16px;color:var(--mute);font-size:.92rem;white-space:pre-line}
+.nw .nx{position:absolute;right:10px;top:10px;border:0;background:none;color:var(--ink);font-size:1.2rem;cursor:pointer;padding:6px 10px}
+.ngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.nit{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px;cursor:pointer;font:500 .82rem/1.35 Poppins,sans-serif}
+.nit:hover{border-color:var(--rose)}
+#ndlg .nit img{width:100%;aspect-ratio:1;max-height:none;object-fit:cover;border-radius:11px;margin-bottom:6px}
+.nit small{display:block;color:var(--mute);font-weight:400}
+#vitrine.news{margin-top:28px;padding:28px 24px;border:1px solid var(--line);border-radius:28px;background:var(--card);box-shadow:0 14px 40px -28px rgba(120,60,90,.55)}
+#vitrine.news h2{text-align:center;margin-bottom:6px}
+.nmsg{text-align:center;color:var(--mute);margin:0 0 22px;white-space:pre-line}
+@media(max-width:760px){#vitrine.news{padding:22px 12px}}
+#reparation{padding-top:28px}
+#reparation .perso{border:2px dashed var(--rose)}
+#reparation p{white-space:pre-line}
+.fete{margin:14px auto 0;width:max-content;max-width:100%;background:var(--pink);border:1px solid var(--line);border-radius:30px;padding:6px 20px;font-weight:600;text-align:center}
+.fall{position:fixed;top:-40px;z-index:40;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(calc(100vh + 80px)) rotate(300deg)}}
+@media(prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+<script id="mc-plus">
+(()=>{
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+ const home=document.getElementById("home");
+
+ /* Panneau réparation */
+ const R=Object.assign({on:true,title:"Une boucle d’oreille cassée ? On peut la réparer !",text:"Écrivez-nous en décrivant le problème et joignez une photo à votre e-mail."},D.repair);
+ if(R.on){
+  const s=make("section"),box=make("div","perso"),txt=make("div"),b=make("button","btn","🔧 Demander une réparation");
+  s.id="reparation";b.type="button";
+  b.onclick=()=>prefill("Réparation","Bonjour,\n\nJ’ai une boucle d’oreille cassée. Pouvez-vous la réparer ?\n\nNuméro de la paire (si je le connais) :\nCe qui est cassé :\n\nJe joins une photo à cet e-mail.\n\nMerci !");
+  txt.append(make("h3",null,R.title),make("p",null,R.text));box.append(txt,b);s.append(box);
+  home.insertBefore(s,document.getElementById("avis"));
+ }
+
+ /* Thèmes de fête : message et petits décors qui tombent */
+ const now=new Date(),year=now.getFullYear()+(now.getMonth()>5?1:0);
+ const F={paques:["Joyeuses Pâques !",["🥚","🐣","🌷","🐰"]],noel:["Joyeux Noël !",["🎄","🎁","⭐","🔔"]],
+  nouvelan:["Bonne année "+year+" !",["🎉","✨","🥂","🎊"]],halloween:["Joyeux Halloween !",["🎃","🦇","👻","🕸️"]],
+  valentin:["Joyeuse Saint-Valentin !",["❤️","💕","💘"]],mamans:["Bonne fête des mères !",["🌸","💐","💗"]],
+  ete:["Bel été !",["☀️","🌴","🐚","🍉"]],automne:["Bel automne !",["🍂","🍁","🌰"]]}[D.theme];
+ if(F&&D.deco!==false){
+  home.prepend(make("div","fete",F[1][0]+" "+F[0]+" "+F[1][1]));
+  for(let i=0;i<14;i++){
+   const e=make("span","fall",F[1][i%F[1].length]);e.setAttribute("aria-hidden","true");
+   e.style.cssText="left:"+(i*7+Math.random()*5)+"vw;font-size:"+(14+Math.random()*12)+"px;opacity:.75;animation-duration:"+(9+Math.random()*9)+"s;animation-delay:-"+Math.random()*18+"s";
+   document.body.append(e);
+  }
+ }
+
+ /* Fenêtre Nouveautés */
+ const N=Object.assign({on:true,title:"✨ Les nouveautés de May",text:"Les dernières paires faites main viennent d’arriver !",count:4,list:[],popup:false},D.news);
+ if(!N.on)return;
+ const free=ALL.filter(d=>!SOLD.includes(d.n));
+ let items=N.list.map(n=>free.find(d=>d.n===n)).filter(Boolean);
+ if(!items.length)items=free.slice().sort((a,b)=>b.n-a.n).slice(0,N.count);
+ if(!items.length)return;
+ /* la section Nouveautés prend la place de « Quelques paires de May » */
+ const vit=document.getElementById("vitrine"),vg=document.getElementById("vit");
+ document.getElementById("vit-t").textContent=N.title;
+ document.getElementById("vit-t").after(make("p","nmsg",N.text));
+ vit.classList.add("news");vg.replaceChildren(...items.map(d=>card(d)));sync();
+ if(!N.popup)return;
+ const dlg=make("dialog"),box=make("div","nw"),x=make("button","nx","✕"),grid=make("div","ngrid"),all=make("a","btn","Voir toute la collection");
+ dlg.id="ndlg";dlg.setAttribute("aria-label",N.title);x.type="button";x.setAttribute("aria-label","Fermer");x.onclick=()=>dlg.close();
+ all.href="#collection";all.onclick=()=>dlg.close();
+ items.forEach(d=>{
+  const b=make("button","nit"),img=make("img"),p=make("small");b.type="button";img.src=d.s;img.alt="";p.innerHTML=prH(d.n);
+  b.append(img,d.nm,p);b.onclick=()=>{dlg.close();openItem(d)};grid.append(b);
+ });
+ box.append(x,make("h2",null,N.title),make("p",null,N.text),grid,all);dlg.append(box);document.body.append(dlg);
+ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+ const open=()=>{if(!document.querySelector("dialog[open]"))dlg.showModal()};
+ /* s'ouvre toute seule une fois, puis de nouveau seulement quand la fenêtre change */
+ const sig=JSON.stringify([N.title,N.text,items.map(d=>d.n)]);
+ let seen="";try{seen=localStorage.getItem("mc-news")||""}catch(e){}
+ if(seen!==sig)setTimeout(()=>{if(!home.hidden&&!document.querySelector("dialog[open]")){open();try{localStorage.setItem("mc-news",sig)}catch(e){}}},1500);
+})();
+</script>
 </body>
 </html>
