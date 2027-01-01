@@ -11,7 +11,7 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #
 .bar{max-width:900px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 h1{font-size:1.1rem;margin:0 auto 0 0}h2{font-size:1rem;margin:0 0 10px}
 main{max-width:900px;margin:0 auto;padding:16px}
-button,.load,input,select,textarea{font:inherit;border:1px solid #d9bcc7;border-radius:10px;padding:8px 14px;background:#fff;color:inherit;max-width:100%}
+button,.load,input,select{font:inherit;border:1px solid #d9bcc7;border-radius:10px;padding:8px 14px;background:#fff;color:inherit;max-width:100%}
 button,.load{cursor:pointer}button:hover:enabled,.load:hover{border-color:#C86E8C}button:disabled{opacity:.45;cursor:default}
 .pri{background:#3A283C;color:#fff;border-color:#3A283C}.danger{color:#B3261E}
 #pub{background:#1F7A3D;border-color:#1F7A3D;color:#fff;font-weight:700;font-size:1.15rem;padding:12px 28px}
@@ -24,9 +24,6 @@ input.num{width:100px}.name{width:100%;font-weight:600}
 .row img{width:56px;height:74px;object-fit:cover;border-radius:8px}
 .row small{display:block;color:#7A6680}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .out{color:#B3261E;font-weight:600}
-#n-pick{width:100%;max-height:420px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-#n-pick button{padding:5px;font-size:.75rem;line-height:1.3}#n-pick img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;display:block}
-#n-pick button[aria-pressed=true]{border:3px solid #1F7A3D;background:#E5F4EA;font-weight:700;padding:3px}
 #msg{padding:12px 14px;border-radius:10px;background:#FFF0C2;margin-bottom:16px}
 [hidden]{display:none!important}
 @media(max-width:700px){.row{grid-template-columns:56px 1fr}.row>:nth-child(n+3){grid-column:2}.acts{justify-content:flex-start}h1{width:100%}#pub{flex:1}}
@@ -68,30 +65,13 @@ input.num{width:100px}.name{width:100%;font-weight:600}
 <div class="line">
 <label>Couleurs<select id="theme"></select></label>
 <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="winter">Décor d’hiver (neige et bonhomme)</label>
-<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="deco">Décors de fête (message et dessins qui tombent)</label>
 </div>
 </details>
-<details class="box">
-<summary>✨ Nouveautés (page d’accueil)</summary>
-<div class="line">
-<label style="flex-direction:row;align-items:center;gap:8px;width:100%"><input type="checkbox" id="n-on">Afficher les Nouveautés à la place de « Quelques paires de May »</label>
-<label style="width:100%">Titre<input id="n-title" maxlength="60"></label>
-<label style="width:100%">Message<textarea id="n-text" rows="3" maxlength="240"></textarea></label>
-<label style="flex-direction:row;align-items:center;gap:8px;width:100%"><input type="checkbox" id="n-popup">Afficher aussi en fenêtre à l’arrivée sur le site</label>
-<p style="width:100%;margin:6px 0 0"><b>Choisissez les paires</b> en cliquant sur les photos (12 au maximum). <span id="n-info"></span></p>
-<input type="search" id="n-q" placeholder="Chercher par nom ou numéro" style="flex:1">
-<button type="button" id="n-clear">Tout désélectionner</button>
-<div id="n-pick"></div>
-<label>Si aucune n’est choisie : les plus récentes<select id="n-count"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
-</div>
-</details>
-<details class="box">
-<summary>🔧 Panneau Réparation (page d’accueil)</summary>
-<div class="line">
-<label style="flex-direction:row;align-items:center;gap:8px;width:100%"><input type="checkbox" id="r-on">Afficher le panneau</label>
-<label style="width:100%">Titre<input id="r-title" maxlength="80"></label>
-<label style="width:100%">Message<textarea id="r-text" rows="3" maxlength="240"></textarea></label>
-</div>
+<details class="box" open>
+<summary>⭐ Avis</summary>
+<label>Collez ici le mail d’avis reçu<textarea id="av-in" rows="7" style="width:100%;font:inherit;padding:8px;border:1px solid #d9bcc7;border-radius:10px"></textarea></label>
+<div id="av-new"></div>
+<div id="av-list"></div>
 </details>
 <section class="box">
 <div class="line">
@@ -160,15 +140,7 @@ const THEMES={
   lavande:{label:"Lavande",l:["#7E62C4","#F7F4FF","#E2D8FF","#ECE6FF","#DAD0F0","#9B7BE8"],d:["#B39DF0","#161229","#2A2150","#2A2342","#423863","#211B36","#8C6EE6"]},
   menthe:{label:"Menthe",l:["#2F8F74","#F2FBF7","#CFF0E2","#DDF4EA","#C5E3D7","#4CC3A0"],d:["#6FD0B1","#0E1F1B","#163A31","#17302A","#2A5046","#142823","#3CB894"]},
   ocean:{label:"Océan",l:["#2F74B5","#F2F8FF","#CFE4FB","#DFEEFD","#C7DCF0","#4C9BE0"],d:["#7FBBF0","#0E1A2B","#16314F","#182B43","#2A466A","#132238","#3C86D0"]},
-  peche:{label:"Pêche",l:["#C4622F","#FFF7F2","#FFDEC9","#FFE9DB","#F0D3C2","#F0915A"],d:["#F2A373","#24140E","#45271A","#38231A","#59392A","#2E1C14","#D9774A"]},
-  paques:{label:"🐣 Pâques",l:["#8A63C9","#FFFBEA","#E4F6D4","#FBEAF6","#E6DCC8","#F2B93B"],d:["#C3A6F5","#1B1A24","#24382A","#2C2638","#463D58","#242030","#A98BE0"]},
-  noel:{label:"🎄 Noël",l:["#B3261E","#FBF8F2","#D9EBDD","#F8E3E0","#E4CFC8","#2E8B57"],d:["#FF8A80","#0F1D16","#173826","#2B1D1C","#3F5446","#16271D","#C0392B"]},
-  nouvelan:{label:"🎉 Nouvel An",l:["#8A6A0F","#FFFCF2","#F6E7B8","#FBF0CF","#EADBA8","#D4AF37"],d:["#E8C766","#0E1022","#1F2247","#22233F","#3D3F68","#171933","#C9A227"]},
-  halloween:{label:"🎃 Halloween",l:["#B84E06","#FFF6EC","#FFD9AE","#FFE8CF","#EFD0AC","#8E5BD0"],d:["#FF9A3C","#160F1F","#2C1A3D","#2A1C36","#49305C","#201529","#E8761E"]},
-  valentin:{label:"❤️ Saint-Valentin",l:["#C2185B","#FFF5F7","#FFCCD8","#FFE0E8","#F2C4D1","#E5395F"],d:["#FF85A8","#230D15","#471728","#38141F","#632B40","#2E111C","#D6336C"]},
-  mamans:{label:"💐 Fête des mères",l:["#B4478C","#FFF6FC","#F9D5EE","#FDE6F5","#EDCBE1","#DA6FB8"],d:["#EE9BD0","#211020","#40203B","#35192F","#5A3152","#2A1527","#C25AA0"]},
-  ete:{label:"☀️ Été",l:["#0F7F8C","#FFFBEF","#C9F0F0","#FFF0C9","#E5E0BF","#FFB627"],d:["#5FD4DE","#0A1E24","#12383F","#2E2A18","#2C525A","#10292F","#E0A020"]},
-  automne:{label:"🍂 Automne",l:["#9A4A1C","#FDF7EF","#F2D9BC","#F8E6D0","#E7CCB0","#C97B2D"],d:["#E5A164","#1E130C","#3B2415","#332014","#573A25","#281910","#B8692A"]}
+  peche:{label:"Pêche",l:["#C4622F","#FFF7F2","#FFDEC9","#FFE9DB","#F0D3C2","#F0915A"],d:["#F2A373","#24140E","#45271A","#38231A","#59392A","#2E1C14","#D9774A"]}
 };
 function themeCss(){
   let css="";const t=THEMES[D.theme];
@@ -188,16 +160,11 @@ function build(){
   const css=themeCss(),end=out.lastIndexOf("</body>");
   return css?out.slice(0,end)+css+out.slice(end):out;
 }
-/* Fenêtre Nouveautés, panneau réparation et décors de fête */
-const PLUS="\u003c!-- Ajouts : fenêtre Nouveautés, panneau réparation, décors de fête (réglables dans admin.html) -->\n\u003cstyle id=\"mc-plus-css\">\n#ndlg{max-width:min(460px,92vw);max-height:88vh;overflow:auto}\n.nw{padding:24px 22px 22px;text-align:center;position:relative}\n.nw h2{margin:0 0 6px;padding:0 30px;font-size:1.45rem}\n.nw p{margin:0 0 16px;color:var(--mute);font-size:.92rem;white-space:pre-line}\n.nw .nx{position:absolute;right:10px;top:10px;border:0;background:none;color:var(--ink);font-size:1.2rem;cursor:pointer;padding:6px 10px}\n.ngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}\n.nit{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px;cursor:pointer;font:500 .82rem/1.35 Poppins,sans-serif}\n.nit:hover{border-color:var(--rose)}\n#ndlg .nit img{width:100%;aspect-ratio:1;max-height:none;object-fit:cover;border-radius:11px;margin-bottom:6px}\n.nit small{display:block;color:var(--mute);font-weight:400}\n#vitrine.news{margin-top:28px;padding:28px 24px;border:1px solid var(--line);border-radius:28px;background:var(--card);box-shadow:0 14px 40px -28px rgba(120,60,90,.55)}\n#vitrine.news h2{text-align:center;margin-bottom:6px}\n.nmsg{text-align:center;color:var(--mute);margin:0 0 22px;white-space:pre-line}\n@media(max-width:760px){#vitrine.news{padding:22px 12px}}\n#reparation{padding-top:28px}\n#reparation .perso{border:2px dashed var(--rose)}\n#reparation p{white-space:pre-line}\n.fete{margin:14px auto 0;width:max-content;max-width:100%;background:var(--pink);border:1px solid var(--line);border-radius:30px;padding:6px 20px;font-weight:600;text-align:center}\n.fall{position:fixed;top:-40px;z-index:40;pointer-events:none;animation:fall linear infinite}\n@keyframes fall{to{transform:translateY(calc(100vh + 80px)) rotate(300deg)}}\n@media(prefers-reduced-motion:reduce){.fall{display:none}}\n\u003c/style>\n\u003cscript id=\"mc-plus\">\n(()=>{\n const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};\n const home=document.getElementById(\"home\");\n\n /* Panneau réparation */\n const R=Object.assign({on:true,title:\"Une boucle d’oreille cassée ? On peut la réparer !\",text:\"Écrivez-nous en décrivant le problème et joignez une photo à votre e-mail.\"},D.repair);\n if(R.on){\n  const s=make(\"section\"),box=make(\"div\",\"perso\"),txt=make(\"div\"),b=make(\"button\",\"btn\",\"🔧 Demander une réparation\");\n  s.id=\"reparation\";b.type=\"button\";\n  b.onclick=()=>prefill(\"Réparation\",\"Bonjour,\\n\\nJ’ai une boucle d’oreille cassée. Pouvez-vous la réparer ?\\n\\nNuméro de la paire (si je le connais) :\\nCe qui est cassé :\\n\\nJe joins une photo à cet e-mail.\\n\\nMerci !\");\n  txt.append(make(\"h3\",null,R.title),make(\"p\",null,R.text));box.append(txt,b);s.append(box);\n  home.insertBefore(s,document.getElementById(\"avis\"));\n }\n\n /* Thèmes de fête : message et petits décors qui tombent */\n const now=new Date(),year=now.getFullYear()+(now.getMonth()>5?1:0);\n const F={paques:[\"Joyeuses Pâques !\",[\"🥚\",\"🐣\",\"🌷\",\"🐰\"]],noel:[\"Joyeux Noël !\",[\"🎄\",\"🎁\",\"⭐\",\"🔔\"]],\n  nouvelan:[\"Bonne année \"+year+\" !\",[\"🎉\",\"✨\",\"🥂\",\"🎊\"]],halloween:[\"Joyeux Halloween !\",[\"🎃\",\"🦇\",\"👻\",\"🕸️\"]],\n  valentin:[\"Joyeuse Saint-Valentin !\",[\"❤️\",\"💕\",\"💘\"]],mamans:[\"Bonne fête des mères !\",[\"🌸\",\"💐\",\"💗\"]],\n  ete:[\"Bel été !\",[\"☀️\",\"🌴\",\"🐚\",\"🍉\"]],automne:[\"Bel automne !\",[\"🍂\",\"🍁\",\"🌰\"]]}[D.theme];\n if(F&&D.deco!==false){\n  home.prepend(make(\"div\",\"fete\",F[1][0]+\" \"+F[0]+\" \"+F[1][1]));\n  for(let i=0;i\u003c14;i++){\n   const e=make(\"span\",\"fall\",F[1][i%F[1].length]);e.setAttribute(\"aria-hidden\",\"true\");\n   e.style.cssText=\"left:\"+(i*7+Math.random()*5)+\"vw;font-size:\"+(14+Math.random()*12)+\"px;opacity:.75;animation-duration:\"+(9+Math.random()*9)+\"s;animation-delay:-\"+Math.random()*18+\"s\";\n   document.body.append(e);\n  }\n }\n\n /* Fenêtre Nouveautés */\n const N=Object.assign({on:true,title:\"✨ Les nouveautés de May\",text:\"Les dernières paires faites main viennent d’arriver !\",count:4,list:[],popup:false},D.news);\n if(!N.on)return;\n const free=ALL.filter(d=>!SOLD.includes(d.n));\n let items=N.list.map(n=>free.find(d=>d.n===n)).filter(Boolean);\n if(!items.length)items=free.slice().sort((a,b)=>b.n-a.n).slice(0,N.count);\n if(!items.length)return;\n /* la section Nouveautés prend la place de « Quelques paires de May » */\n const vit=document.getElementById(\"vitrine\"),vg=document.getElementById(\"vit\");\n document.getElementById(\"vit-t\").textContent=N.title;\n document.getElementById(\"vit-t\").after(make(\"p\",\"nmsg\",N.text));\n vit.classList.add(\"news\");vg.replaceChildren(...items.map(d=>card(d)));sync();\n if(!N.popup)return;\n const dlg=make(\"dialog\"),box=make(\"div\",\"nw\"),x=make(\"button\",\"nx\",\"✕\"),grid=make(\"div\",\"ngrid\"),all=make(\"a\",\"btn\",\"Voir toute la collection\");\n dlg.id=\"ndlg\";dlg.setAttribute(\"aria-label\",N.title);x.type=\"button\";x.setAttribute(\"aria-label\",\"Fermer\");x.onclick=()=>dlg.close();\n all.href=\"#collection\";all.onclick=()=>dlg.close();\n items.forEach(d=>{\n  const b=make(\"button\",\"nit\"),img=make(\"img\"),p=make(\"small\");b.type=\"button\";img.src=d.s;img.alt=\"\";p.innerHTML=prH(d.n);\n  b.append(img,d.nm,p);b.onclick=()=>{dlg.close();openItem(d)};grid.append(b);\n });\n box.append(x,make(\"h2\",null,N.title),make(\"p\",null,N.text),grid,all);dlg.append(box);document.body.append(dlg);\n dlg.addEventListener(\"click\",e=>{if(e.target===dlg)dlg.close()});\n const open=()=>{if(!document.querySelector(\"dialog[open]\"))dlg.showModal()};\n /* s'ouvre toute seule une fois, puis de nouveau seulement quand la fenêtre change */\n const sig=JSON.stringify([N.title,N.text,items.map(d=>d.n)]);\n let seen=\"\";try{seen=localStorage.getItem(\"mc-news\")||\"\"}catch(e){}\n if(seen!==sig)setTimeout(()=>{if(!home.hidden&&!document.querySelector(\"dialog[open]\")){open();try{localStorage.setItem(\"mc-news\",sig)}catch(e){}}},1500);\n})();\n\u003c/script>\n";
 /* Corrections du site, appliquées une seule fois */
 function fixSite(src){
   let out=src.replace("/^#c-\\\\d+$/.test(h)",()=>"/^#c-\\d+$/.test(h)");
   const head='<circle cx="50" cy="34" r="23" fill="#fff"/>';
   if(!out.includes('class="hat"'))out=out.replace(head,head+'<g class="hat"><rect x="34" y="-10" width="32" height="26" rx="3" fill="#3A283C"/><rect x="34" y="6" width="32" height="6" fill="#C86E8C"/><rect x="25" y="13" width="50" height="6" rx="3" fill="#3A283C"/></g>');
-  const old=/\x3C!-- Ajouts :[\s\S]*?\x3Cscript id="mc-plus">[\s\S]*?<\/script>\n/;
-  if(old.test(out))out=out.replace(old,()=>PLUS);
-  else{const end=out.lastIndexOf("</body>");out=out.slice(0,end)+PLUS+out.slice(end)}
   return out;
 }
 
@@ -213,7 +180,7 @@ function el(tag,props,...kids){const e=Object.assign(document.createElement(tag)
 function say(t){$("msg").textContent=t}
 function buttons(){$("undo").disabled=working||!history.length;$("pub").disabled=working||!D;$("pub").textContent=dirty?"Publier sur le site ●":"Publier sur le site"}
 function busy(b){working=b;$("gl").disabled=b;$("file").disabled=b;$("app").inert=b;buttons()}
-const copy=d=>({categories:d.categories.slice(),pairs:d.pairs.map(x=>{const c={...x};if(x.v)c.v=x.v.map(y=>({...y}));return c}),prices:{...d.prices},sold:d.sold.slice(),promos:{...d.promos},theme:d.theme,winter:d.winter,deco:d.deco,news:d.news&&{...d.news},repair:d.repair&&{...d.repair}});
+const copy=d=>({categories:d.categories.slice(),pairs:d.pairs.map(x=>{const c={...x};if(x.v)c.v=x.v.map(y=>({...y}));return c}),prices:{...d.prices},sold:d.sold.slice(),promos:{...d.promos},theme:d.theme,winter:d.winter,reviews:(d.reviews||[]).slice()});
 function change(label,fn){
   history.push({data:copy(D),label});if(history.length>100)history.shift();
   fn();dirty=true;render();say(label+" ✔ — appuyez sur le bouton vert « Publier sur le site » pour le mettre en ligne.");
@@ -305,7 +272,7 @@ $("af").onsubmit=async e=>{
 
 /* ---------- Liste ---------- */
 function render(){
-  buttons();$("theme").value=D.theme||"";$("winter").checked=D.winter!==false;fillExtras();
+  avList();buttons();$("theme").value=D.theme||"";$("winter").checked=D.winter!==false;
   const q=norm($("q").value.trim()),st=$("state").value;
   const list=D.pairs.filter(d=>(!q||norm(name(d)+" "+d.c).includes(q)||String(d.n)===q)
     &&(!st||(st==="out")===D.sold.includes(d.n)));
@@ -360,47 +327,39 @@ function remove(d){
     delete D.prices[n];delete D.promos[n];D.sold=D.sold.filter(x=>x!==n);
   });
 }
-/* ---------- Nouveautés et réparation ---------- */
-const NEWS={on:true,title:"✨ Les nouveautés de May",text:"Les dernières paires faites main viennent d’arriver !",count:4,list:[],popup:false};
-const REPAIR={on:true,title:"Une boucle d’oreille cassée ? On peut la réparer !",text:"Écrivez-nous en décrivant le problème et joignez une photo à votre e-mail."};
-const news=()=>({...NEWS,...D.news}),repair=()=>({...REPAIR,...D.repair});
-function fillExtras(){
-  const N=news(),R=repair();$("deco").checked=D.deco!==false;
-  $("n-on").checked=N.on;$("n-title").value=N.title;$("n-text").value=N.text;$("n-count").value=N.count;$("n-popup").checked=N.popup;fillPick();
-  $("r-on").checked=R.on;$("r-title").value=R.title;$("r-text").value=R.text;
-}
-function setNews(k,v){change("Nouveautés modifiées",()=>{D.news={...news(),[k]:v}})}
-function setRepair(k,v){change("Panneau Réparation modifié",()=>{D.repair={...repair(),[k]:v}})}
-$("deco").onchange=()=>{const v=$("deco").checked;change(v?"Décors de fête activés":"Décors de fête retirés",()=>{D.deco=v})};
-$("n-on").onchange=()=>setNews("on",$("n-on").checked);
-$("n-title").onchange=()=>setNews("title",$("n-title").value.trim()||NEWS.title);
-$("n-text").onchange=()=>setNews("text",$("n-text").value.trim());
-$("n-count").onchange=()=>setNews("count",Number($("n-count").value));
-const picked=()=>news().list.filter(n=>D.pairs.some(d=>d.n===n&&!d.h)&&!D.sold.includes(n));
-function fillPick(){
-  const box=$("n-pick"),top=box.scrollTop,sel=picked(),q=norm($("n-q").value.trim());
-  $("n-info").textContent=sel.length?sel.length+" choisie(s).":"Aucune choisie : les plus récentes s’affichent.";
-  const items=D.pairs.filter(d=>!d.h&&!D.sold.includes(d.n)&&(!q||norm(name(d)).includes(q)||String(d.n)===q)).sort((a,b)=>b.n-a.n);
-  box.replaceChildren(...items.map(d=>{
-    const i=sel.indexOf(d.n),b=el("button",{type:"button",onclick:()=>{
-      if(i<0&&sel.length>=12){say("12 paires au maximum : retirez-en une d’abord.");return}
-      setNews("list",i<0?[...sel,d.n]:sel.filter(n=>n!==d.n));
-    }},el("img",{src:d.s,alt:"",loading:"lazy"}),(i<0?"":"✔ "+(i+1)+" · ")+"n° "+d.n+" "+d.nm);
-    b.setAttribute("aria-pressed",i>=0);return b;
-  }));
-  box.scrollTop=top;
-}
-$("n-q").oninput=()=>D&&fillPick();
-$("n-clear").onclick=()=>setNews("list",[]);
-$("n-popup").onchange=()=>setNews("popup",$("n-popup").checked);
-$("r-on").onchange=()=>setRepair("on",$("r-on").checked);
-$("r-title").onchange=()=>setRepair("title",$("r-title").value.trim()||REPAIR.title);
-$("r-text").onchange=()=>setRepair("text",$("r-text").value.trim());
-
 $("q").oninput=()=>D&&render();$("state").onchange=()=>D&&render();
 $("theme").replaceChildren(...Object.entries(THEMES).map(([k,t])=>new Option(t.label,k)));
 $("theme").onchange=()=>{const v=$("theme").value;change("Thème « "+THEMES[v].label+" »",()=>{D.theme=v})};
 $("winter").onchange=()=>{const v=$("winter").checked;change(v?"Décor d’hiver activé":"Décor d’hiver retiré",()=>{D.winter=v})};
+
+/* ---------- Avis ---------- */
+function avRead(t){
+  t=t.replace(/\r/g,"").replace(/^[> ]+/gm,"");
+  const get=k=>((t.match(new RegExp("^"+k+"[ \u00a0]*:[ \u00a0]*(.*)$","m"))||[])[1]||"").trim();
+  const text=((t.match(/^Avis[ \u00a0]*:([\s\S]*?)(?:^Fin de l.avis|$(?![\s\S]))/m)||[])[1]||"").trim().slice(0,500);
+  const r={name:get("Prénom").slice(0,30),q:Number(get("Qualité")),s:Number(get("Service")),date:get("Date"),text};
+  const ok=x=>Number.isInteger(x)&&x>=1&&x<=5;
+  if(!r.name||!r.text||!ok(r.q)||!ok(r.s)||!/^\d{4}-\d\d-\d\d$/.test(r.date))return null;
+  r.stars=Math.round((r.q+r.s)/2);
+  const n=Number(get("Paire"));if(n>0)r.n=n;
+  return r;
+}
+const avLine=r=>r.name+" · "+"★".repeat(r.stars)+" (qualité "+r.q+", service "+r.s+")"+(r.n?" · paire n° "+r.n:"");
+$("av-in").oninput=()=>{
+  const box=$("av-new"),r=avRead($("av-in").value);
+  if(!r){box.replaceChildren($("av-in").value.trim()?"Avis incomplet : copiez tout le texte du mail.":"");return}
+  const reset=()=>{$("av-in").value="";box.replaceChildren()};
+  box.replaceChildren(el("p",{},el("strong",{},avLine(r)),el("br"),r.text),el("div",{className:"line"},
+    el("button",{type:"button",className:"pri",onclick:()=>{
+      if((D.reviews||[]).some(x=>x.name===r.name&&x.text===r.text)){say("Cet avis est déjà sur le site.");reset();return}
+      change("Avis de "+r.name+" validé",()=>{D.reviews=[...(D.reviews||[]),r]});reset()}},"✔ Valider"),
+    el("button",{type:"button",className:"danger",onclick:reset},"✖ Refuser")));
+};
+function avList(){
+  $("av-list").replaceChildren(...(D.reviews||[]).slice().reverse().map(r=>el("div",{style:"padding:10px 0;border-top:1px solid #EBD3DB"},
+    el("strong",{},avLine(r)),el("p",{style:"margin:4px 0 8px"},r.text),
+    el("button",{type:"button",className:"danger",onclick:()=>{if(confirm("Retirer cet avis du site ?"))change("Avis de "+r.name+" retiré",()=>{D.reviews=D.reviews.filter(x=>x!==r)})}},"Retirer du site"))));
+}
 if($("key").value)connect();
 </script>
 </body>
