@@ -11,7 +11,7 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #
 .bar{max-width:900px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 h1{font-size:1.1rem;margin:0 auto 0 0}h2{font-size:1rem;margin:0 0 10px}
 main{max-width:900px;margin:0 auto;padding:16px}
-button,.load,input,select{font:inherit;border:1px solid #d9bcc7;border-radius:10px;padding:8px 14px;background:#fff;color:inherit;max-width:100%}
+button,.load,input,select,textarea{font:inherit;border:1px solid #d9bcc7;border-radius:10px;padding:8px 14px;background:#fff;color:inherit;max-width:100%}
 button,.load{cursor:pointer}button:hover:enabled,.load:hover{border-color:#C86E8C}button:disabled{opacity:.45;cursor:default}
 .pri{background:#3A283C;color:#fff;border-color:#3A283C}.danger{color:#B3261E}
 #pub{background:#1F7A3D;border-color:#1F7A3D;color:#fff;font-weight:700;font-size:1.15rem;padding:12px 28px}
@@ -24,6 +24,9 @@ input.num{width:100px}.name{width:100%;font-weight:600}
 .row img{width:56px;height:74px;object-fit:cover;border-radius:8px}
 .row small{display:block;color:#7A6680}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .out{color:#B3261E;font-weight:600}
+#n-pick{width:100%;max-height:420px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+#n-pick button{padding:5px;font-size:.75rem;line-height:1.3}#n-pick img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;display:block}
+#n-pick button[aria-pressed=true]{border:3px solid #1F7A3D;background:#E5F4EA;font-weight:700;padding:3px}
 #msg{padding:12px 14px;border-radius:10px;background:#FFF0C2;margin-bottom:16px}
 [hidden]{display:none!important}
 @media(max-width:700px){.row{grid-template-columns:56px 1fr}.row>:nth-child(n+3){grid-column:2}.acts{justify-content:flex-start}h1{width:100%}#pub{flex:1}}
@@ -45,8 +48,8 @@ input.num{width:100px}.name{width:100%;font-weight:600}
 <button class="pri" id="gl">Se connecter</button>
 <button type="button" id="forget">Oublier la clé</button>
 </form>
-<p class="line">Sans GitHub : <label class="load">Ouvrir un index.html<input type="file" id="file" accept=".html,.htm"></label>
-<button type="button" id="dl" disabled>Télécharger index.html</button></p>
+<p class="line">Sans GitHub : <label class="load">Ouvrir donnees.js<input type="file" id="file" accept=".js,.html,.htm" multiple></label>
+<button type="button" id="dl" disabled>Télécharger donnees.js</button></p>
 </details>
 <div id="app" hidden>
 <details class="box" id="addbox">
@@ -65,6 +68,29 @@ input.num{width:100px}.name{width:100%;font-weight:600}
 <div class="line">
 <label>Couleurs<select id="theme"></select></label>
 <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="winter">Décor d’hiver (neige et bonhomme)</label>
+<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="deco">Décors de fête (message et dessins qui tombent)</label>
+</div>
+</details>
+<details class="box">
+<summary>✨ Nouveautés (page d’accueil)</summary>
+<div class="line">
+<label style="flex-direction:row;align-items:center;gap:8px;width:100%"><input type="checkbox" id="n-on">Afficher les Nouveautés à la place de « Quelques paires de May »</label>
+<label style="width:100%">Titre<input id="n-title" maxlength="60"></label>
+<label style="width:100%">Message<textarea id="n-text" rows="3" maxlength="240"></textarea></label>
+<label style="flex-direction:row;align-items:center;gap:8px;width:100%"><input type="checkbox" id="n-popup">Afficher aussi en fenêtre à l’arrivée sur le site</label>
+<p style="width:100%;margin:6px 0 0"><b>Choisissez les paires</b> en cliquant sur les photos (12 au maximum). <span id="n-info"></span></p>
+<input type="search" id="n-q" placeholder="Chercher par nom ou numéro" style="flex:1">
+<button type="button" id="n-clear">Tout désélectionner</button>
+<div id="n-pick"></div>
+<label>Si aucune n’est choisie : les plus récentes<select id="n-count"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+</div>
+</details>
+<details class="box">
+<summary>🔧 Panneau Réparation (page d’accueil)</summary>
+<div class="line">
+<label style="flex-direction:row;align-items:center;gap:8px;width:100%"><input type="checkbox" id="r-on">Afficher le panneau</label>
+<label style="width:100%">Titre<input id="r-title" maxlength="80"></label>
+<label style="width:100%">Message<textarea id="r-text" rows="3" maxlength="240"></textarea></label>
 </div>
 </details>
 <details class="box" open>
@@ -86,53 +112,31 @@ input.num{width:100px}.name{width:100%;font-weight:600}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-let html=null,D=null,history=[],dirty=false,sha=null,loadedRepo=null,working=false;
+/* html : nouveau index.html à envoyer, seulement au moment de la séparation */
+let html=null,D=null,history=[],dirty=false,sha=null,indexSha=null,loadedRepo=null,working=false;
 
-/* ---------- Code ajouté au site lors de la première conversion ---------- */
-const SITE_PRICES=`const BASE=D.prices,PR=Object.assign({},BASE),OLD={};{const t=new Date(),j=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");for(const n in D.promos){const p=D.promos[n],b=BASE[n];if(b==null||(p.end&&j>p.end))continue;const v=p.type==="pct"?Math.round(b*(100-p.value))/100:p.value;if(v<b){PR[n]=v;OLD[n]=b}}}`;
-const SITE_BADGE=`const pbt=n=>SOLD.includes(n)?"":PR[n]==null?"?":OLD[n]==null?fmt(PR[n]):'<i style="font-style:normal"><s style="display:block;font-weight:500;font-size:.8em;opacity:.7">'+fmt(OLD[n])+'</s>'+fmt(PR[n])+'</i>';
-const prH=n=>(!SOLD.includes(n)&&OLD[n]!=null?'<s style="opacity:.7">'+fmt(OLD[n])+'</s> ':"")+pr(n);`;
+/* ---------- Les deux fichiers du site ----------
+   donnees.js : la collection et les réglages (écrit par cette page)
+   index.html : l’apparence du site (modifiable à la main, cette page n’y touche plus) */
+const DATA_RE=/<script type="application\/json" id="mc-data">([\s\S]*?)<\/script>/;
+const DATA_JS_RE=/window\.MC_DATA=([\s\S]*?);\s*window\.MC_THEME_CSS=/;
+const THEME_LOAD='<script id="mc-theme-load">if(window.MC_THEME_CSS){const s=document.createElement("style");s.id="mc-theme";s.textContent=MC_THEME_CSS;document.body.append(s)}</scr'+'ipt>\n';
 
-function once(s,find,rep){
-  const parts=s.split(find);
-  if(parts.length!==2)throw new Error("Ce index.html n’a pas la structure attendue (repère : "+(typeof find==="string"?find.slice(0,40):find)+").");
-  return parts[0]+rep+parts[1];
-}
-const DATA_RE=/(<script type="application\/json" id="mc-data">)([\s\S]*?)(<\/script>)/;
-
-/* Lit le fichier : bloc de données s’il existe, sinon conversion de l’ancien format */
-function read(src){
+/* Ancien index.html (données à l’intérieur) : le sépare en deux. Renvoie null s’il est déjà séparé. */
+function split(src){
   const m=src.match(DATA_RE);
-  if(m)return{html:src,data:JSON.parse(m[2]),converted:false};
-  const get=(re,what)=>{const r=src.match(re);if(!r)throw new Error("Impossible de trouver "+what+" : est-ce bien le index.html du site ?");return r};
-  const I=get(/const I=(\[[\s\S]*?\]);const C=(\[[^\]]*\]);/,"la liste des paires");
-  const P=get(/const PR=\{([^}]*)\};/,"les prix"),S=get(/const SOLD=\[([^\]]*)\];(\/\*[^*]*\*\/)?/,"les ruptures");
-  const prices={};
-  P[1].split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>{const[k,v]=x.split(":").map(Number);if(!Number.isFinite(k)||!Number.isFinite(v))throw new Error("Prix illisible : "+x);prices[k]=v});
-  const data={categories:JSON.parse(I[2]),pairs:JSON.parse(I[1]),prices,sold:S[1].split(",").map(x=>x.trim()).filter(Boolean).map(Number),promos:{}};
-  let out=once(src,I[0],'const D=JSON.parse(document.getElementById("mc-data").textContent);const I=D.pairs,C=D.categories;');
-  out=once(out,P[0],SITE_PRICES);
-  out=once(out,S[0],"const SOLD=D.sold;");
-  const badge=out.match(/const pbt=n=>.*;(?=\r?\n)/);
-  if(!badge)throw new Error("Ce index.html n’a pas la structure attendue (pastille de prix).");
-  out=once(out,badge[0],SITE_BADGE);
-  out=once(out,"' · '+pr(d.n)+(d.v?","' · '+prH(d.n)+(d.v?");
-  out=once(out,'$("lprice").textContent=pr(cv)','$("lprice").innerHTML=prH(cv)');
-  const r=out.split("<small>n° '+n+' · '+pr(n)+'</small>");
-  if(r.length!==3)throw new Error("Ce index.html n’a pas la structure attendue (panier et favoris).");
-  out=r.join("<small>n° '+n+' · '+prH(n)+'</small>");
-  out=once(out,'$("dmeta").textContent=','$("dmeta").innerHTML=');
-  out=once(out,'+" · n° "+dayD.n+" · "+pr(dayD.n);','+" · n° "+dayD.n+" · "+prH(dayD.n);');
-  /* évite une erreur si toutes les paires sont en rupture */
-  out=once(out,'dayD=av[(key*13)%av.length];','dayD=av[(key*13)%av.length]||null;$("jour").hidden=!dayD;if(dayD){');
-  out=once(out,'add(dayD.n,e.currentTarget)}','add(dayD.n,e.currentTarget)}}');
-  /* vignettes par catégorie et sélection de l’accueil (selon la version du site) : une paire supprimée ne doit rien casser */
-  out=out.replace(`C.map((c,i)=>'<a class="tile"`,`C.map((c,i)=>!ALL.some(d=>d.c===c)?"":'<a class="tile"`)
-    .replace(`src="'+byN[COV[i]].s+'"`,`src="'+(byN[COV[i]]||ALL.find(d=>d.c===c)).s+'"`)
-    .replace("HL.map(n=>byN[n])","HL.map(n=>byN[n]).filter(Boolean)");
-  const at=out.lastIndexOf("<script>",out.indexOf("const D=JSON.parse"));
-  out=out.slice(0,at)+'<script type="application/json" id="mc-data"></scr'+'ipt>\n'+out.slice(at);
-  return{html:out,data,converted:true};
+  if(!m)return null;
+  const find='JSON.parse(document.getElementById("mc-data").textContent)';
+  if(!src.includes(find))throw new Error("Ce index.html n’a pas la structure attendue.");
+  let out=src.replace(DATA_RE,()=>'<script src="donnees.js"></scr'+'ipt>').replace(find,()=>"window.MC_DATA")
+    .replace(/<style id="mc-theme">[\s\S]*?<\/style>\n/,"");
+  const end=out.lastIndexOf("</body>");
+  return{html:out.slice(0,end)+THEME_LOAD+out.slice(end),data:JSON.parse(m[1])};
+}
+function readData(js){
+  const m=js.match(DATA_JS_RE);
+  if(!m)throw new Error("Ce fichier donnees.js est illisible.");
+  return JSON.parse(m[1]);
 }
 /* Couleurs : clair puis sombre — accent, fond, fond bas, encadrés, bordures, cartes sombres, halo */
 const THEMES={
@@ -140,7 +144,15 @@ const THEMES={
   lavande:{label:"Lavande",l:["#7E62C4","#F7F4FF","#E2D8FF","#ECE6FF","#DAD0F0","#9B7BE8"],d:["#B39DF0","#161229","#2A2150","#2A2342","#423863","#211B36","#8C6EE6"]},
   menthe:{label:"Menthe",l:["#2F8F74","#F2FBF7","#CFF0E2","#DDF4EA","#C5E3D7","#4CC3A0"],d:["#6FD0B1","#0E1F1B","#163A31","#17302A","#2A5046","#142823","#3CB894"]},
   ocean:{label:"Océan",l:["#2F74B5","#F2F8FF","#CFE4FB","#DFEEFD","#C7DCF0","#4C9BE0"],d:["#7FBBF0","#0E1A2B","#16314F","#182B43","#2A466A","#132238","#3C86D0"]},
-  peche:{label:"Pêche",l:["#C4622F","#FFF7F2","#FFDEC9","#FFE9DB","#F0D3C2","#F0915A"],d:["#F2A373","#24140E","#45271A","#38231A","#59392A","#2E1C14","#D9774A"]}
+  peche:{label:"Pêche",l:["#C4622F","#FFF7F2","#FFDEC9","#FFE9DB","#F0D3C2","#F0915A"],d:["#F2A373","#24140E","#45271A","#38231A","#59392A","#2E1C14","#D9774A"]},
+  paques:{label:"🐣 Pâques",l:["#8A63C9","#FFFBEA","#E4F6D4","#FBEAF6","#E6DCC8","#F2B93B"],d:["#C3A6F5","#1B1A24","#24382A","#2C2638","#463D58","#242030","#A98BE0"]},
+  noel:{label:"🎄 Noël",l:["#B3261E","#FBF8F2","#D9EBDD","#F8E3E0","#E4CFC8","#2E8B57"],d:["#FF8A80","#0F1D16","#173826","#2B1D1C","#3F5446","#16271D","#C0392B"]},
+  nouvelan:{label:"🎉 Nouvel An",l:["#8A6A0F","#FFFCF2","#F6E7B8","#FBF0CF","#EADBA8","#D4AF37"],d:["#E8C766","#0E1022","#1F2247","#22233F","#3D3F68","#171933","#C9A227"]},
+  halloween:{label:"🎃 Halloween",l:["#B84E06","#FFF6EC","#FFD9AE","#FFE8CF","#EFD0AC","#8E5BD0"],d:["#FF9A3C","#160F1F","#2C1A3D","#2A1C36","#49305C","#201529","#E8761E"]},
+  valentin:{label:"❤️ Saint-Valentin",l:["#C2185B","#FFF5F7","#FFCCD8","#FFE0E8","#F2C4D1","#E5395F"],d:["#FF85A8","#230D15","#471728","#38141F","#632B40","#2E111C","#D6336C"]},
+  mamans:{label:"💐 Fête des mères",l:["#B4478C","#FFF6FC","#F9D5EE","#FDE6F5","#EDCBE1","#DA6FB8"],d:["#EE9BD0","#211020","#40203B","#35192F","#5A3152","#2A1527","#C25AA0"]},
+  ete:{label:"☀️ Été",l:["#0F7F8C","#FFFBEF","#C9F0F0","#FFF0C9","#E5E0BF","#FFB627"],d:["#5FD4DE","#0A1E24","#12383F","#2E2A18","#2C525A","#10292F","#E0A020"]},
+  automne:{label:"🍂 Automne",l:["#9A4A1C","#FDF7EF","#F2D9BC","#F8E6D0","#E7CCB0","#C97B2D"],d:["#E5A164","#1E130C","#3B2415","#332014","#573A25","#281910","#B8692A"]}
 };
 function themeCss(){
   let css="";const t=THEMES[D.theme];
@@ -152,20 +164,11 @@ function themeCss(){
     css+=`:root{${light}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${dark}}}:root[data-theme="dark"]{${dark}}`;
   }
   if(D.winter===false)css+="#snow,#snowman,.snowcap{display:none!important}header{margin-top:16px!important}";
-  return css&&'<style id="mc-theme">'+css+"</style>\n";
+  return css;
 }
 function build(){
-  const json=JSON.stringify(D).replace(/</g,"\\u003c");
-  const out=html.replace(DATA_RE,(_,a,b,c)=>a+json+c).replace(/<style id="mc-theme">[\s\S]*?<\/style>\n/,"");
-  const css=themeCss(),end=out.lastIndexOf("</body>");
-  return css?out.slice(0,end)+css+out.slice(end):out;
-}
-/* Corrections du site, appliquées une seule fois */
-function fixSite(src){
-  let out=src.replace("/^#c-\\\\d+$/.test(h)",()=>"/^#c-\\d+$/.test(h)");
-  const head='<circle cx="50" cy="34" r="23" fill="#fff"/>';
-  if(!out.includes('class="hat"'))out=out.replace(head,head+'<g class="hat"><rect x="34" y="-10" width="32" height="26" rx="3" fill="#3A283C"/><rect x="34" y="6" width="32" height="6" fill="#C86E8C"/><rect x="25" y="13" width="50" height="6" rx="3" fill="#3A283C"/></g>');
-  return out;
+  const json=v=>JSON.stringify(v).replace(/</g,"\\u003c");
+  return"/* Collection et réglages du site May Creation. Fichier écrit par admin.html. */\nwindow.MC_DATA="+json(D)+";\nwindow.MC_THEME_CSS="+json(themeCss())+";\n";
 }
 
 /* ---------- Outils ---------- */
@@ -180,16 +183,16 @@ function el(tag,props,...kids){const e=Object.assign(document.createElement(tag)
 function say(t){$("msg").textContent=t}
 function buttons(){$("undo").disabled=working||!history.length;$("pub").disabled=working||!D;$("pub").textContent=dirty?"Publier sur le site ●":"Publier sur le site"}
 function busy(b){working=b;$("gl").disabled=b;$("file").disabled=b;$("app").inert=b;buttons()}
-const copy=d=>({categories:d.categories.slice(),pairs:d.pairs.map(x=>{const c={...x};if(x.v)c.v=x.v.map(y=>({...y}));return c}),prices:{...d.prices},sold:d.sold.slice(),promos:{...d.promos},theme:d.theme,winter:d.winter,reviews:(d.reviews||[]).slice()});
+const copy=d=>({categories:d.categories.slice(),pairs:d.pairs.map(x=>{const c={...x};if(x.v)c.v=x.v.map(y=>({...y}));return c}),prices:{...d.prices},sold:d.sold.slice(),promos:{...d.promos},theme:d.theme,winter:d.winter,deco:d.deco,news:d.news&&{...d.news},repair:d.repair&&{...d.repair},reviews:(d.reviews||[]).slice()});
 function change(label,fn){
   history.push({data:copy(D),label});if(history.length>100)history.shift();
   fn();dirty=true;render();say(label+" ✔ — appuyez sur le bouton vert « Publier sur le site » pour le mettre en ligne.");
 }
 $("undo").onclick=()=>{const h=history.pop();if(!h)return;D=h.data;dirty=true;fillCats();render();say("Annulé : "+h.label)};
-function open(src,from){
-  const r=read(src);html=fixSite(r.html);D=r.data;history=[];dirty=html!==r.html;
+function open(data,newIndex,from){
+  D=data;html=newIndex;history=[];dirty=newIndex!==null;
   fillCats();$("app").hidden=false;$("dl").disabled=false;render();
-  say(from+" : "+D.pairs.length+" articles."+(dirty?" Des corrections du site sont prêtes : appuyez sur « Publier sur le site ».":""));
+  say(from+" : "+D.pairs.length+" articles."+(dirty?" La collection va être séparée dans donnees.js : appuyez sur « Publier sur le site ».":""));
 }
 
 /* ---------- GitHub ---------- */
@@ -197,44 +200,72 @@ try{$("repo").value=localStorage.getItem("mc-repo")||$("repo").value;$("key").va
 async function api(repo,path,opts={},accept="application/vnd.github+json"){
   const r=await fetch("https://api.github.com/repos/"+repo+path,{cache:"no-store",...opts,headers:{Authorization:"Bearer "+$("key").value.trim(),Accept:accept}});
   if(r.ok)return r;
-  throw new Error({401:"clé refusée.",403:"la clé n’a pas le droit d’écrire (Contents : Read and write).",404:"dépôt ou index.html introuvable, ou clé sans accès à ce dépôt.",409:"le site a changé sur GitHub depuis la connexion. Rechargez cette page puis refaites vos changements.",422:"GitHub a refusé l’envoi. Rechargez cette page puis réessayez."}[r.status]||"GitHub a répondu "+r.status+".");
+  const err=new Error({401:"clé refusée.",403:"la clé n’a pas le droit d’écrire (Contents : Read and write).",404:"dépôt ou fichier introuvable, ou clé sans accès à ce dépôt.",409:"le site a changé sur GitHub depuis la connexion. Rechargez cette page puis refaites vos changements.",422:"GitHub a refusé l’envoi. Rechargez cette page puis réessayez."}[r.status]||"GitHub a répondu "+r.status+".");
+  err.status=r.status;throw err;
+}
+/* Lit un fichier du dépôt ; null s’il n’existe pas */
+async function file(repo,path){
+  let info;
+  try{info=await(await api(repo,"/contents/"+path,{},"application/vnd.github.object+json")).json()}
+  catch(err){if(err.status===404)return null;throw err}
+  return{sha:info.sha,text:async()=>(await api(repo,"/git/blobs/"+info.sha,{},"application/vnd.github.raw+json")).text()};
 }
 async function connect(){
   if(dirty&&!confirm("Des changements ne sont pas publiés. Les perdre ?"))return;
   const repo=$("repo").value.trim().replace(/^https:\/\/github\.com\//,"").replace(/(\.git)?\/?$/,"");
   busy(true);say("Connexion…");
   try{
-    const info=await(await api(repo,"/contents/index.html",{},"application/vnd.github.object+json")).json();
-    open(await(await api(repo,"/git/blobs/"+info.sha,{},"application/vnd.github.raw+json")).text(),"Connecté");
-    sha=info.sha;loadedRepo=repo;$("conn").open=false;
+    const index=await file(repo,"index.html");
+    if(!index)throw new Error("dépôt ou index.html introuvable, ou clé sans accès à ce dépôt.");
+    const old=split(await index.text()),js=await file(repo,"donnees.js");
+    if(!old&&!js)throw new Error("donnees.js est absent du dépôt : envoyez-le sur GitHub.");
+    open(old?old.data:readData(await js.text()),old?old.html:null,"Connecté");
+    sha=js&&js.sha;indexSha=index.sha;loadedRepo=repo;$("conn").open=false;
     try{localStorage.setItem("mc-repo",repo);localStorage.setItem("mc-key",$("key").value.trim())}catch(e){}
   }catch(err){say("Erreur : "+err.message);$("conn").open=true}
   busy(false);
 }
 $("gh").onsubmit=e=>{e.preventDefault();connect()};
 $("forget").onclick=()=>{try{localStorage.removeItem("mc-key")}catch(e){}$("key").value="";say("Clé effacée de cet appareil.")};
+async function put(path,text,oldSha){
+  const content=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(",")[1]);f.onerror=()=>ko(f.error);f.readAsDataURL(new Blob([text]))});
+  const body={message:"Mise à jour de la boutique ("+path+")",content};
+  if(oldSha)body.sha=oldSha;
+  return(await(await api(loadedRepo,"/contents/"+path,{method:"PUT",body:JSON.stringify(body)})).json()).content.sha;
+}
 $("pub").onclick=async()=>{
-  if(!sha){$("conn").open=true;say("Pour publier, entrez votre clé puis appuyez sur « Se connecter ».");return}
+  if(!loadedRepo){$("conn").open=true;say("Pour publier, entrez votre clé puis appuyez sur « Se connecter ».");return}
   if(!dirty){say("Rien à publier : aucun changement.");return}
   busy(true);say("Publication en cours, ne fermez pas la page…");
   try{
-    const content=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(",")[1]);f.onerror=()=>ko(f.error);f.readAsDataURL(new Blob([build()]))});
-    const r=await(await api(loadedRepo,"/contents/index.html",{method:"PUT",body:JSON.stringify({message:"Mise à jour de la boutique",content,sha})})).json();
-    sha=r.content.sha;dirty=false;say("Publié ✔ Visible sur le site dans une à deux minutes (sur ordinateur : Ctrl + F5).");
+    /* donnees.js d’abord : le site ne doit jamais chercher un fichier absent */
+    sha=await put("donnees.js",build(),sha);
+    if(html!==null){indexSha=await put("index.html",html,indexSha);html=null}
+    dirty=false;say("Publié ✔ Visible sur le site dans une à deux minutes (sur ordinateur : Ctrl + F5).");
   }catch(err){say("Erreur : "+err.message)}
   busy(false);
 };
 
 /* ---------- Sans GitHub ---------- */
 $("file").onchange=async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;
   if(dirty&&!confirm("Des changements ne sont pas publiés. Les perdre ?"))return;
-  try{open(await f.text(),f.name);sha=null}catch(err){say("Erreur : "+err.message)}
+  try{
+    const page=files.find(f=>/\.html?$/i.test(f.name)),js=files.find(f=>/\.js$/i.test(f.name));
+    const old=page?split(await page.text()):null;
+    if(!old&&!js)throw new Error("Choisissez le fichier donnees.js.");
+    open(old?old.data:readData(await js.text()),old?old.html:null,old?page.name:js.name);
+    loadedRepo=null;sha=indexSha=null;
+  }catch(err){say("Erreur : "+err.message)}
 };
-$("dl").onclick=()=>{
-  const a=el("a",{href:URL.createObjectURL(new Blob([build()],{type:"text/html;charset=utf-8"})),download:"index.html"});
+function save(name,text,type){
+  const a=el("a",{href:URL.createObjectURL(new Blob([text],{type:type+";charset=utf-8"})),download:name});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  dirty=false;buttons();say("Fichier téléchargé.");
+}
+$("dl").onclick=()=>{
+  save("donnees.js",build(),"text/javascript");
+  if(html!==null)save("index.html",html,"text/html");
+  dirty=false;buttons();say(html!==null?"donnees.js et index.html téléchargés : gardez les deux ensemble.":"donnees.js téléchargé.");
 };
 addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 
@@ -272,7 +303,7 @@ $("af").onsubmit=async e=>{
 
 /* ---------- Liste ---------- */
 function render(){
-  avList();buttons();$("theme").value=D.theme||"";$("winter").checked=D.winter!==false;
+  avList();buttons();$("theme").value=D.theme||"";$("winter").checked=D.winter!==false;fillExtras();
   const q=norm($("q").value.trim()),st=$("state").value;
   const list=D.pairs.filter(d=>(!q||norm(name(d)+" "+d.c).includes(q)||String(d.n)===q)
     &&(!st||(st==="out")===D.sold.includes(d.n)));
@@ -327,6 +358,43 @@ function remove(d){
     delete D.prices[n];delete D.promos[n];D.sold=D.sold.filter(x=>x!==n);
   });
 }
+/* ---------- Nouveautés et réparation ---------- */
+const NEWS={on:true,title:"✨ Les nouveautés de May",text:"Les dernières paires faites main viennent d’arriver !",count:4,list:[],popup:false};
+const REPAIR={on:true,title:"Une boucle d’oreille cassée ? On peut la réparer !",text:"Écrivez-nous en décrivant le problème et joignez une photo à votre e-mail."};
+const news=()=>({...NEWS,...D.news}),repair=()=>({...REPAIR,...D.repair});
+function fillExtras(){
+  const N=news(),R=repair();$("deco").checked=D.deco!==false;
+  $("n-on").checked=N.on;$("n-title").value=N.title;$("n-text").value=N.text;$("n-count").value=N.count;$("n-popup").checked=N.popup;fillPick();
+  $("r-on").checked=R.on;$("r-title").value=R.title;$("r-text").value=R.text;
+}
+function setNews(k,v){change("Nouveautés modifiées",()=>{D.news={...news(),[k]:v}})}
+function setRepair(k,v){change("Panneau Réparation modifié",()=>{D.repair={...repair(),[k]:v}})}
+$("deco").onchange=()=>{const v=$("deco").checked;change(v?"Décors de fête activés":"Décors de fête retirés",()=>{D.deco=v})};
+$("n-on").onchange=()=>setNews("on",$("n-on").checked);
+$("n-title").onchange=()=>setNews("title",$("n-title").value.trim()||NEWS.title);
+$("n-text").onchange=()=>setNews("text",$("n-text").value.trim());
+$("n-count").onchange=()=>setNews("count",Number($("n-count").value));
+const picked=()=>news().list.filter(n=>D.pairs.some(d=>d.n===n&&!d.h)&&!D.sold.includes(n));
+function fillPick(){
+  const box=$("n-pick"),top=box.scrollTop,sel=picked(),q=norm($("n-q").value.trim());
+  $("n-info").textContent=sel.length?sel.length+" choisie(s).":"Aucune choisie : les plus récentes s’affichent.";
+  const items=D.pairs.filter(d=>!d.h&&!D.sold.includes(d.n)&&(!q||norm(name(d)).includes(q)||String(d.n)===q)).sort((a,b)=>b.n-a.n);
+  box.replaceChildren(...items.map(d=>{
+    const i=sel.indexOf(d.n),b=el("button",{type:"button",onclick:()=>{
+      if(i<0&&sel.length>=12){say("12 paires au maximum : retirez-en une d’abord.");return}
+      setNews("list",i<0?[...sel,d.n]:sel.filter(n=>n!==d.n));
+    }},el("img",{src:d.s,alt:"",loading:"lazy"}),(i<0?"":"✔ "+(i+1)+" · ")+"n° "+d.n+" "+d.nm);
+    b.setAttribute("aria-pressed",i>=0);return b;
+  }));
+  box.scrollTop=top;
+}
+$("n-q").oninput=()=>D&&fillPick();
+$("n-clear").onclick=()=>setNews("list",[]);
+$("n-popup").onchange=()=>setNews("popup",$("n-popup").checked);
+$("r-on").onchange=()=>setRepair("on",$("r-on").checked);
+$("r-title").onchange=()=>setRepair("title",$("r-title").value.trim()||REPAIR.title);
+$("r-text").onchange=()=>setRepair("text",$("r-text").value.trim());
+
 $("q").oninput=()=>D&&render();$("state").onchange=()=>D&&render();
 $("theme").replaceChildren(...Object.entries(THEMES).map(([k,t])=>new Option(t.label,k)));
 $("theme").onchange=()=>{const v=$("theme").value;change("Thème « "+THEMES[v].label+" »",()=>{D.theme=v})};
